@@ -104,50 +104,28 @@ goal: AWS Solutions Architect
 
 ## 🚀 Featured Projects
 
-### 🎯 NextPlan — 취업 준비 플랫폼 AWS 인프라 & CI/CD
+### 💰 금융 포인트 플랫폼 — 하이브리드 MSA + 멀티클라우드 DR
 
-`2026.04 – 2026.06` · `대학교 캡스톤디자인 팀 프로젝트` · `Cloud / DevOps 담당`
+`2026.11 – 진행 중` · `5인 팀` · `AWS 인프라 · GitOps · CI/CD 주도` · `Bespin Global 클라우드 엔지니어 과정 최종 프로젝트`
 
-이력서 업로드 → AI 직무 분석 서비스의 **AWS 인프라 구축과 GitHub Actions 배포 자동화**
-
-```
-CloudFront + WAF ─┬─ /*     → S3 (React SPA)
-                  └─ /api/* → EC2 (Nginx → Spring Boot) → RDS PostgreSQL
-                                  └──→ S3 Private (Presigned URL) · Colab AI
-```
-
-- **Architecture** — CloudFront 경로 기반 라우팅으로 정적/API 트래픽 분리, 이력서는 Private S3 + Presigned URL
-- **CI/CD** — Front: S3 sync + CloudFront 무효화 / Back: Gradle → SCP → systemd, `nohup` 수동 관리 → **systemd 자동 복구**
-- **Troubleshooting** — 운영 환경 업로드 실패를 **CloudFront 라우팅 → WAF 차단 → 경로 중복 → multipart 설정** 4단계로 추적·해결
-- **Config** — 시크릿을 GitHub Secrets · systemd 환경변수로 분리, `ddl-auto: validate`로 운영 스키마 보호
-
-<img src="https://img.shields.io/badge/CloudFront-8C4FFF?style=flat-square&logo=amazonwebservices&logoColor=white"/> <img src="https://img.shields.io/badge/AWS_WAF-DD344C?style=flat-square&logo=amazonwebservices&logoColor=white"/> <img src="https://img.shields.io/badge/EC2-FF9900?style=flat-square&logo=amazonec2&logoColor=white"/> <img src="https://img.shields.io/badge/S3-569A31?style=flat-square&logo=amazons3&logoColor=white"/> <img src="https://img.shields.io/badge/RDS_PostgreSQL-527FFF?style=flat-square&logo=amazonrds&logoColor=white"/> <img src="https://img.shields.io/badge/Nginx-009639?style=flat-square&logo=nginx&logoColor=white"/> <img src="https://img.shields.io/badge/systemd-30D475?style=flat-square&logo=linux&logoColor=black"/> <img src="https://img.shields.io/badge/GitHub_Actions-2088FF?style=flat-square&logo=githubactions&logoColor=white"/>
-
-[📂 Repository](https://github.com/ZZGG2/nextplan-infra) · [🔥 트러블슈팅 기록](https://github.com/ZZGG2/nextplan-infra/tree/main/docs/troubleshooting)
-
-<br/>
-
----
-
-### ☁️ AWS 3-Tier PetClinic Infrastructure
-
-`2026.09 – 2026.10` · `4인 팀` · `Bespin Global 클라우드 엔지니어 과정 최종 프로젝트`
-
-동물병원 예약 서비스를 가정한 **고가용성 AWS 3-Tier 인프라**
+주 1~2회 이벤트 때 트래픽이 수백 배 폭증하는 금융 포인트 서비스의 **AWS EKS 인프라 + GCP Pilot Light DR**
 
 ```
-Route 53 → ALB(HTTPS) → Apache → Internal NLB → Tomcat → RDS Multi-AZ
-                                                   └──→ ElastiCache Redis (Session)
+Route 53 → WAF → ALB → EKS ─┬─ user · point-command · point-query → RDS PostgreSQL
+                            └─ event-service → ElastiCache Valkey (Lua 판정 · Stream)
+RDS ── PostgreSQL 논리 복제 ──→ GCP Cloud SQL  (장애 시 Terraform으로 GKE 생성 → 3개 서비스 복구)
 ```
 
-- **Architecture** — 2 AZ × 4 Tier, Bastion 대신 SSM Session Manager, NAT 대신 VPC Endpoint
-- **Config** — 골든 AMI + SSM Parameter Store로 엔드포인트와 비밀번호를 이미지에서 분리
-- **Troubleshooting** — 부하 테스트 중 반복된 ALB 502를 Apache 튜닝으로 해결 → **약 8만 건 요청 중 0~1건**
-- **Observability** — Apache·Tomcat·ALB·CloudTrail 로그 → CloudWatch → S3, RTO 3h / RPO 10m
+- **Architecture** — 폭주하는 이벤트 도메인만 분리·자동 확장, Valkey **Lua 스크립트 한 번**으로 선착순 판정 → Redis Stream + 멱등키로 원장 비동기 반영
+- **Simplification** — Kafka·Debezium을 걷어내고 Redis Stream·PostgreSQL 논리 복제로 대체 → **MSK·MSK Connect·Debezium 3개 제거**
+- **IaC & GitOps** — Terraform을 dev/prod × 계층(network·data·cluster) state로 재설계, dev에서 검증한 **같은 이미지 digest를 재빌드 없이 prod 승격**, Public 레포 계정 ID 0건
+- **Troubleshooting** — ArgoCD sync 순서 문제 4건을 해결해 **클러스터를 지웠다 다시 만들어도 무인으로 약 28분 만에 Healthy**
+- **Governance & Security** — PR마다 Terraform plan 코멘트, 주 1회 drift 자동 감지, 이미지 CRITICAL CVE 0
+- **Contribution** — 머지된 PR **122개**, ADR **28건 중 10건** 작성
 
-<img src="https://img.shields.io/badge/EC2-FF9900?style=flat-square&logo=amazonec2&logoColor=white"/> <img src="https://img.shields.io/badge/ALB%2FNLB-8C4FFF?style=flat-square&logo=awselasticloadbalancing&logoColor=white"/> <img src="https://img.shields.io/badge/RDS-527FFF?style=flat-square&logo=amazonrds&logoColor=white"/> <img src="https://img.shields.io/badge/ElastiCache-C925D1?style=flat-square&logo=redis&logoColor=white"/> <img src="https://img.shields.io/badge/Route_53-8C4FFF?style=flat-square&logo=amazonroute53&logoColor=white"/> <img src="https://img.shields.io/badge/S3-569A31?style=flat-square&logo=amazons3&logoColor=white"/> <img src="https://img.shields.io/badge/Apache-D22128?style=flat-square&logo=apache&logoColor=white"/> <img src="https://img.shields.io/badge/Tomcat-F8DC75?style=flat-square&logo=apachetomcat&logoColor=black"/> <img src="https://img.shields.io/badge/CloudWatch-FF4F8B?style=flat-square&logo=amazoncloudwatch&logoColor=white"/> <img src="https://img.shields.io/badge/k6-7D64FF?style=flat-square&logo=k6&logoColor=white"/> <img src="https://img.shields.io/badge/Systems_Manager-E7157B?style=flat-square&logo=amazonwebservices&logoColor=white"/>
+<img src="https://img.shields.io/badge/Amazon_EKS-FF9900?style=flat-square&logo=amazoneks&logoColor=white"/> <img src="https://img.shields.io/badge/Terraform-7B42BC?style=flat-square&logo=terraform&logoColor=white"/> <img src="https://img.shields.io/badge/ArgoCD-EF7B4D?style=flat-square&logo=argo&logoColor=white"/> <img src="https://img.shields.io/badge/Karpenter-232F3E?style=flat-square&logo=amazonwebservices&logoColor=white"/> <img src="https://img.shields.io/badge/KEDA-3B5BDB?style=flat-square"/> <img src="https://img.shields.io/badge/RDS_PostgreSQL-527FFF?style=flat-square&logo=amazonrds&logoColor=white"/> <img src="https://img.shields.io/badge/Valkey-283E76?style=flat-square"/> <img src="https://img.shields.io/badge/GKE-4285F4?style=flat-square&logo=googlecloud&logoColor=white"/> <img src="https://img.shields.io/badge/Cloud_SQL-4285F4?style=flat-square&logo=googlecloud&logoColor=white"/> <img src="https://img.shields.io/badge/GitHub_Actions-2088FF?style=flat-square&logo=githubactions&logoColor=white"/> <img src="https://img.shields.io/badge/Prometheus-E6522C?style=flat-square&logo=prometheus&logoColor=white"/> <img src="https://img.shields.io/badge/Grafana-F46800?style=flat-square&logo=grafana&logoColor=white"/> <img src="https://img.shields.io/badge/Trivy-1904DA?style=flat-square&logo=aquasecurity&logoColor=white"/>
 
-[📂 Repository](https://github.com/ZZGG2/aws-3tier-petclinic) · [📝 Velog 시리즈](https://velog.io/@tkdxm0208/series/AWS-3-Tier-Architecture)
+[📂 Repository](https://github.com/ZZGG2/point) · [🏗️ point-infra](https://github.com/JWDJM/point-infra) · [🔥 트러블슈팅 기록](https://github.com/ZZGG2/point/blob/main/docs/04-troubleshooting.md)
 
 <br/>
 
@@ -172,6 +150,55 @@ Route 53 → ALB(HTTPS) → Nginx → Tomcat → MySQL StatefulSet (dev) / RDS (
 <img src="https://img.shields.io/badge/Amazon_EKS-FF9900?style=flat-square&logo=amazoneks&logoColor=white"/> <img src="https://img.shields.io/badge/Kubernetes-326CE5?style=flat-square&logo=kubernetes&logoColor=white"/> <img src="https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white"/> <img src="https://img.shields.io/badge/Helm-0F1689?style=flat-square&logo=helm&logoColor=white"/> <img src="https://img.shields.io/badge/Karpenter-232F3E?style=flat-square&logo=amazonwebservices&logoColor=white"/> <img src="https://img.shields.io/badge/KEDA-3B5BDB?style=flat-square"/> <img src="https://img.shields.io/badge/Nginx-009639?style=flat-square&logo=nginx&logoColor=white"/> <img src="https://img.shields.io/badge/Tomcat-F8DC75?style=flat-square&logo=apachetomcat&logoColor=black"/> <img src="https://img.shields.io/badge/MySQL-4479A1?style=flat-square&logo=mysql&logoColor=white"/> <img src="https://img.shields.io/badge/RDS-527FFF?style=flat-square&logo=amazonrds&logoColor=white"/> <img src="https://img.shields.io/badge/Route_53-8C4FFF?style=flat-square&logo=amazonroute53&logoColor=white"/> <img src="https://img.shields.io/badge/Secrets_Manager-DD344C?style=flat-square&logo=amazonwebservices&logoColor=white"/> <img src="https://img.shields.io/badge/CloudWatch-FF4F8B?style=flat-square&logo=amazoncloudwatch&logoColor=white"/>
 
 [📂 Repository](https://github.com/ZZGG2/petclinic-k8s-project) · [📝 Velog 시리즈](https://velog.io/@tkdxm0208/series/AWS-EKS)
+
+<br/>
+
+---
+
+### ☁️ AWS 3-Tier PetClinic Infrastructure
+
+`2026.09 – 2026.10` · `4인 팀` · `Bespin Global 클라우드 엔지니어 과정 중간 프로젝트`
+
+동물병원 예약 서비스를 가정한 **고가용성 AWS 3-Tier 인프라**
+
+```
+Route 53 → ALB(HTTPS) → Apache → Internal NLB → Tomcat → RDS Multi-AZ
+                                                   └──→ ElastiCache Redis (Session)
+```
+
+- **Architecture** — 2 AZ × 4 Tier, Bastion 대신 SSM Session Manager, NAT 대신 VPC Endpoint
+- **Config** — 골든 AMI + SSM Parameter Store로 엔드포인트와 비밀번호를 이미지에서 분리
+- **Troubleshooting** — 부하 테스트 중 반복된 ALB 502를 Apache 튜닝으로 해결 → **약 8만 건 요청 중 0~1건**
+- **Observability** — Apache·Tomcat·ALB·CloudTrail 로그 → CloudWatch → S3, RTO 3h / RPO 10m
+
+<img src="https://img.shields.io/badge/EC2-FF9900?style=flat-square&logo=amazonec2&logoColor=white"/> <img src="https://img.shields.io/badge/ALB%2FNLB-8C4FFF?style=flat-square&logo=awselasticloadbalancing&logoColor=white"/> <img src="https://img.shields.io/badge/RDS-527FFF?style=flat-square&logo=amazonrds&logoColor=white"/> <img src="https://img.shields.io/badge/ElastiCache-C925D1?style=flat-square&logo=redis&logoColor=white"/> <img src="https://img.shields.io/badge/Route_53-8C4FFF?style=flat-square&logo=amazonroute53&logoColor=white"/> <img src="https://img.shields.io/badge/S3-569A31?style=flat-square&logo=amazons3&logoColor=white"/> <img src="https://img.shields.io/badge/Apache-D22128?style=flat-square&logo=apache&logoColor=white"/> <img src="https://img.shields.io/badge/Tomcat-F8DC75?style=flat-square&logo=apachetomcat&logoColor=black"/> <img src="https://img.shields.io/badge/CloudWatch-FF4F8B?style=flat-square&logo=amazoncloudwatch&logoColor=white"/> <img src="https://img.shields.io/badge/k6-7D64FF?style=flat-square&logo=k6&logoColor=white"/> <img src="https://img.shields.io/badge/Systems_Manager-E7157B?style=flat-square&logo=amazonwebservices&logoColor=white"/>
+
+[📂 Repository](https://github.com/ZZGG2/aws-3tier-petclinic) · [📝 Velog 시리즈](https://velog.io/@tkdxm0208/series/AWS-3-Tier-Architecture)
+
+<br/>
+
+---
+
+### 🎯 NextPlan — 취업 준비 플랫폼 AWS 인프라 & CI/CD
+
+`2026.04 – 2026.06` · `대학교 캡스톤디자인 팀 프로젝트` · `Cloud / DevOps 담당`
+
+이력서 업로드 → AI 직무 분석 서비스의 **AWS 인프라 구축과 GitHub Actions 배포 자동화**
+
+```
+CloudFront + WAF ─┬─ /*     → S3 (React SPA)
+                  └─ /api/* → EC2 (Nginx → Spring Boot) → RDS PostgreSQL
+                                  └──→ S3 Private (Presigned URL) · Colab AI
+```
+
+- **Architecture** — CloudFront 경로 기반 라우팅으로 정적/API 트래픽 분리, 이력서는 Private S3 + Presigned URL
+- **CI/CD** — Front: S3 sync + CloudFront 무효화 / Back: Gradle → SCP → systemd, `nohup` 수동 관리 → **systemd 자동 복구**
+- **Troubleshooting** — 운영 환경 업로드 실패를 **CloudFront 라우팅 → WAF 차단 → 경로 중복 → multipart 설정** 4단계로 추적·해결
+- **Config** — 시크릿을 GitHub Secrets · systemd 환경변수로 분리, `ddl-auto: validate`로 운영 스키마 보호
+
+<img src="https://img.shields.io/badge/CloudFront-8C4FFF?style=flat-square&logo=amazonwebservices&logoColor=white"/> <img src="https://img.shields.io/badge/AWS_WAF-DD344C?style=flat-square&logo=amazonwebservices&logoColor=white"/> <img src="https://img.shields.io/badge/EC2-FF9900?style=flat-square&logo=amazonec2&logoColor=white"/> <img src="https://img.shields.io/badge/S3-569A31?style=flat-square&logo=amazons3&logoColor=white"/> <img src="https://img.shields.io/badge/RDS_PostgreSQL-527FFF?style=flat-square&logo=amazonrds&logoColor=white"/> <img src="https://img.shields.io/badge/Nginx-009639?style=flat-square&logo=nginx&logoColor=white"/> <img src="https://img.shields.io/badge/systemd-30D475?style=flat-square&logo=linux&logoColor=black"/> <img src="https://img.shields.io/badge/GitHub_Actions-2088FF?style=flat-square&logo=githubactions&logoColor=white"/>
+
+[📂 Repository](https://github.com/ZZGG2/nextplan-infra) · [🔥 트러블슈팅 기록](https://github.com/ZZGG2/nextplan-infra/tree/main/docs/troubleshooting)
 
 <br/>
 

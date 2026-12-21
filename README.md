@@ -103,7 +103,7 @@ goal: AWS Solutions Architect
 
 ### 💰 금융 포인트 플랫폼 — 하이브리드 MSA + 멀티클라우드 DR
 
-`2026.11 – 진행 중` · `5인 팀` · `AWS 인프라 · GitOps · CI/CD 주도` · `Bespin Global 클라우드 엔지니어 과정 최종 프로젝트`
+`2026.11 – 2026.12` · `5인 팀` · `AWS 인프라 · GitOps · CI/CD 주도` · `Bespin Global 클라우드 엔지니어 과정 최종 프로젝트`
 
 주 1~2회 이벤트 때 트래픽이 수백 배 폭증하는 금융 포인트 서비스의 **AWS EKS 인프라 + GCP Pilot Light DR**
 
@@ -118,11 +118,12 @@ RDS ── PostgreSQL 논리 복제 ──→ GCP Cloud SQL  (장애 시 Terrafo
 - **IaC & GitOps** — Terraform을 dev/prod × 계층(network·data·cluster) state로 재설계, dev에서 검증한 **같은 이미지 digest를 재빌드 없이 prod 승격**, Public 레포 계정 ID 0건
 - **Troubleshooting** — ArgoCD sync 순서 문제 4건을 해결해 **클러스터를 지웠다 다시 만들어도 무인으로 약 28분 만에 Healthy**
 - **Governance & Security** — PR마다 Terraform plan 코멘트, 주 1회 drift 자동 감지, 이미지 CRITICAL CVE 0
-- **Contribution** — 머지된 PR **122개**, ADR **28건 중 10건** 작성
+- **Validation (팀)** — prod 부하 테스트로 병목을 RDS → GC → 확장 지연 순으로 찾아 **운영 기준 15,000 RPS** 확정, AWS 리전 장애 주입 훈련 **RTO 18분 41초 · RPO 약 1초**
+- **Contribution** — 머지된 PR **191개**, ADR **28건 중 10건** 작성
 
 <img src="https://img.shields.io/badge/Amazon_EKS-FF9900?style=flat-square&logo=amazoneks&logoColor=white"/> <img src="https://img.shields.io/badge/Terraform-7B42BC?style=flat-square&logo=terraform&logoColor=white"/> <img src="https://img.shields.io/badge/ArgoCD-EF7B4D?style=flat-square&logo=argo&logoColor=white"/> <img src="https://img.shields.io/badge/Karpenter-232F3E?style=flat-square&logo=amazonwebservices&logoColor=white"/> <img src="https://img.shields.io/badge/KEDA-3B5BDB?style=flat-square"/> <img src="https://img.shields.io/badge/RDS_PostgreSQL-527FFF?style=flat-square&logo=amazonrds&logoColor=white"/> <img src="https://img.shields.io/badge/Valkey-283E76?style=flat-square"/> <img src="https://img.shields.io/badge/GKE-4285F4?style=flat-square&logo=googlecloud&logoColor=white"/> <img src="https://img.shields.io/badge/Cloud_SQL-4285F4?style=flat-square&logo=googlecloud&logoColor=white"/> <img src="https://img.shields.io/badge/GitHub_Actions-2088FF?style=flat-square&logo=githubactions&logoColor=white"/> <img src="https://img.shields.io/badge/Prometheus-E6522C?style=flat-square&logo=prometheus&logoColor=white"/> <img src="https://img.shields.io/badge/Grafana-F46800?style=flat-square&logo=grafana&logoColor=white"/> <img src="https://img.shields.io/badge/Trivy-1904DA?style=flat-square&logo=aquasecurity&logoColor=white"/>
 
-[📂 Repository](https://github.com/ZZGG2/point) · [🏗️ point-infra](https://github.com/JWDJM/point-infra) · [🔥 트러블슈팅 기록](https://github.com/ZZGG2/point/blob/main/docs/04-troubleshooting.md)
+[📂 Repository](https://github.com/ZZGG2/point) · [🏗️ point-infra](https://github.com/JWDJM/point-infra) · [🔥 트러블슈팅 기록](https://github.com/ZZGG2/point/blob/main/docs/04-troubleshooting.md) · [📊 검증 결과](https://github.com/ZZGG2/point/blob/main/docs/07-validation.md)
 
 <br/>
 
